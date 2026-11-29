@@ -22,7 +22,9 @@ export function talkTools(): Tool[] {
         },
         required: ["about", "note"],
       },
-      untrustedOk: true,
+      // a viewer may be remembered from their own turn; notes about PiAir itself or the stream
+      // go into every later prompt, so only the streamer's turns write those
+      untrustedOk: (args: { about?: string }) => args?.about === "viewer",
       async execute(_id: string, p: any) {
         const who = p.about === "viewer" ? turnViewers.get(String(p.who ?? "")) : undefined;
         if (p.about === "viewer" && !who) throw new Error(`No viewer called ${p.who} in this turn`);

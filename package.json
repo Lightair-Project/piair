@@ -2,7 +2,7 @@
   "name": "piair",
   "private": true,
   "type": "module",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "license": "MIT",
   "dependencies": {
     "@earendil-works/pi-agent-core": "1.6.0",
@@ -17,7 +17,8 @@
     "check": "tsc -p .",
     "sync-tools": "bun scripts/sync-mcp-tools.ts",
     "build": "bun scripts/build.ts",
-    "package": "bun scripts/package.ts"
+    "package": "bun scripts/package.ts",
+    "sign-release": "bun scripts/sign-release.ts"
   },
   "patchedDependencies": {
     "@earendil-works/pi-ai@1.6.0": "patches/@earendil-works%2Fpi-ai@1.6.0.patch"

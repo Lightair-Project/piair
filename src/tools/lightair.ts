@@ -9,6 +9,10 @@ type Entry = (typeof table)[number];
 /** Tools PiAir leaves out: it talks instead of writing to chat, and doesn't run raw command batches. */
 const LEFT_OUT = new Set(["send_chat", "run_commands"]);
 
+/** What chat, guests and events may read: what's on air, chat itself and performance. Never a
+ *  source's settings, the whole workspace, window titles, automations or a picture. */
+const PUBLIC_READS = new Set(["get_state", "read_chat", "get_stats"]);
+
 function methodOf(t: Entry, args: Record<string, unknown>): string {
   const action = () => {
     const a = String(args.action ?? "status");
@@ -29,8 +33,8 @@ export function lightairTools(): Tool[] {
       label: t.title,
       description: t.description,
       parameters: { type: "object", properties: t.properties, required: t.required, additionalProperties: true },
-      // chat and guests may read state, but never see a picture of the program or a scene
-      untrustedOk: t.readOnly && t.method !== "screenshot",
+      // chat and guests may read only what's public anyway
+      untrustedOk: t.readOnly && PUBLIC_READS.has(t.name),
       readOnly: t.readOnly,
       async execute(_id: string, params: any) {
         const args = { ...(params ?? {}) };

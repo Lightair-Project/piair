@@ -1,9 +1,11 @@
 # PiAir's releases as a Lightair package (app.lightair.piair).
 #
-# On a tag (v0.2.0): builds the three binaries and packs them with lightair-pack, unsigned, into a
-# draft release, for checking. Signing stays on the owner's Mac (`bun run package --sign …`, which
-# also notarizes): the owner replaces the macOS .airpkg files on the draft with signed ones and
-# publishes the release (immutable releases on). Then "Register with Lightair's catalog" (run by
+# On a tag (v0.2.0): builds the three binaries, attests them (GitHub's build provenance: these
+# exact files came from this workflow at this commit), and puts them and the unsigned packages on a
+# draft release. Signing stays on the owner's Mac, and signs only these binaries: `bun run
+# sign-release <tag>` downloads them, refuses any GitHub can't prove this workflow built, signs and
+# notarizes them, checks the code is byte for byte CI's (the signature removed), and replaces the
+# draft's macOS packages. The owner then publishes the release (immutable releases on). Then "Register with Lightair's catalog" (run by
 # hand) registers it by trusted publishing: the catalog checks this workflow's OIDC token, so no
 # long-lived token exists.
 name: release
@@ -26,6 +28,8 @@ jobs:
     runs-on: macos-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       # the lightair-core commit whose lightair-pack packs (a repository variable)
       LIGHTAIR_CORE_REV: ${{ vars.LIGHTAIR_CORE_REV }}
@@ -45,11 +49,21 @@ jobs:
           cargo build --release -p lightair-pack --manifest-path ../lightair-core/Cargo.toml
       - name: Package (unsigned)
         run: bun run package
+      - name: The binaries as built here, for signing on the owner's Mac
+        run: |
+          mkdir -p dist/ci
+          cp dist/darwin-arm64/piair dist/ci/piair-darwin-arm64
+          cp dist/darwin-x64/piair dist/ci/piair-darwin-x64
+          cp dist/windows-x64/piair.exe dist/ci/piair-windows-x64.exe
+      - name: Attest the binaries (build provenance)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/ci/*
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" dist/airpkg/*.airpkg dist/package/lightair-package.json --draft --title "PiAir $TAG" --notes "Unsigned build for checking. The macOS files are replaced with signed, notarized ones before publishing."
+        run: gh release create "$TAG" dist/airpkg/*.airpkg dist/package/lightair-package.json dist/ci/piair-darwin-arm64 dist/ci/piair-darwin-x64 --draft --title "PiAir $TAG" --notes "Built and attested by this repository's release workflow. The macOS packages are replaced with these same binaries, signed and notarized, before publishing (bun run sign-release)."
 
   register:
     if: github.event_name == 'workflow_dispatch'

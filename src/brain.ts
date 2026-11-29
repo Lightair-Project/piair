@@ -148,11 +148,12 @@ function systemPrompt(task: boolean): string {
 let turnSource: Source = "self";
 
 function gate(tools: Tool[]) {
-  return async ({ toolCall }: { toolCall: { name: string } }) => {
+  return async ({ toolCall, args }: { toolCall: { name: string }; args?: unknown }) => {
     const t = tools.find((x) => x.name === toolCall.name);
     // in AI streamer mode its own turns ("self") act too; Lightair holds them to the policy
     const trusted = turnSource === "streamer" || (turnSource === "self" && streamer.on());
-    if (!trusted && !t?.untrustedOk) {
+    const allowed = typeof t?.untrustedOk === "function" ? t.untrustedOk(args ?? {}) : !!t?.untrustedOk;
+    if (!trusted && !allowed) {
       return { block: true, reason: "Only the streamer can ask for that. Tell them politely that you can't do it." };
     }
     return undefined;
