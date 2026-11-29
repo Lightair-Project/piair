@@ -12,6 +12,9 @@ export type Tool = AgentTool<any> & {
   untrustedOk?: boolean | ((args: any) => boolean);
   /** It only reads (Lightair's read-only tools): allowed inside a computer task. */
   readOnly?: boolean;
+  /** It removes or replaces something, or goes live or ends the stream (Lightair's destructive
+   *  tools): only in the streamer's own turns, besides what AI streamer mode's policy allows. */
+  destructive?: boolean;
 };
 
 export function text(s: string) {

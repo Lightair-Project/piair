@@ -144,14 +144,21 @@ function systemPrompt(task: boolean): string {
     .join("\n");
 }
 
+/** Destructive tools AI streamer mode's own turns may still use: Lightair checks them against the
+ *  policy (starting and stopping outputs needs outputs.control). */
+const SELF_OUTPUTS = new Set(["streaming", "outputs", "recording"]);
+
 /** Who caused the running turn (tools are gated on it). */
 let turnSource: Source = "self";
 
 function gate(tools: Tool[]) {
   return async ({ toolCall, args }: { toolCall: { name: string }; args?: unknown }) => {
     const t = tools.find((x) => x.name === toolCall.name);
-    // in AI streamer mode its own turns ("self") act too; Lightair holds them to the policy
-    const trusted = turnSource === "streamer" || (turnSource === "self" && streamer.on());
+    // in AI streamer mode its own turns ("self") act too; Lightair holds them to the policy. What
+    // removes or replaces things needs the streamer's own turn, but for the outputs the policy's
+    // outputs.control covers
+    const selfMay = streamer.on() && (!t?.destructive || SELF_OUTPUTS.has(toolCall.name));
+    const trusted = turnSource === "streamer" || (turnSource === "self" && selfMay);
     const allowed = typeof t?.untrustedOk === "function" ? t.untrustedOk(args ?? {}) : !!t?.untrustedOk;
     if (!trusted && !allowed) {
       return { block: true, reason: "Only the streamer can ask for that. Tell them politely that you can't do it." };

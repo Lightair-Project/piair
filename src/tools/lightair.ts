@@ -6,23 +6,29 @@ import { text, type Tool } from "./types.ts";
 
 type Entry = (typeof table)[number];
 
-/** Tools PiAir leaves out: it talks instead of writing to chat, and doesn't run raw command batches. */
-const LEFT_OUT = new Set(["send_chat", "run_commands"]);
+/** Tools PiAir leaves out: it talks instead of writing to chat, doesn't run raw command batches,
+ *  is the co-host itself, and doesn't stop itself (the kill switch is the streamer's). */
+const LEFT_OUT = new Set(["send_chat", "run_commands", "list_commands", "cohost", "piair"]);
 
 /** What chat, guests and events may read: what's on air, chat itself and performance. Never a
  *  source's settings, the whole workspace, window titles, automations or a picture. */
 const PUBLIC_READS = new Set(["get_state", "read_chat", "get_stats"]);
 
+/** The method a call reaches: the tool's own, or its action's (with the arguments that adds). */
 function methodOf(t: Entry, args: Record<string, unknown>): string {
-  const action = () => {
-    const a = String(args.action ?? "status");
-    delete args.action;
-    return a;
-  };
-  if (t.name === "recording") return `record.${action()}`;
-  if (t.name === "streaming") return `stream.${action()}`;
-  if (t.name === "virtual_camera") return `vcam.${action()}`;
-  return t.method;
+  const actions = (t.actions ?? {}) as Record<string, { method: string; args: Record<string, unknown> }>;
+  if (Object.keys(actions).length === 0) return t.method;
+  const name = String(args.action ?? ("status" in actions ? "status" : ""));
+  delete args.action;
+  const a = actions[name];
+  if (!a) throw new Error(`${t.name} needs an action: ${Object.keys(actions).join(", ")}`);
+  Object.assign(args, a.args ?? {});
+  // a look's name is its effect kind
+  if (t.name === "studio_fx" && typeof args.look === "string") {
+    args.kind = `studio.${args.look}`;
+    args.effect = `studio.${args.look}`;
+  }
+  return a.method;
 }
 
 export function lightairTools(): Tool[] {
@@ -36,6 +42,7 @@ export function lightairTools(): Tool[] {
       // chat and guests may read only what's public anyway
       untrustedOk: t.readOnly && PUBLIC_READS.has(t.name),
       readOnly: t.readOnly,
+      destructive: !!t.destructive,
       async execute(_id: string, params: any) {
         const args = { ...(params ?? {}) };
         const method = methodOf(t, args);
