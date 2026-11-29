@@ -2014,6 +2014,691 @@
  },
  {
   "actions": {
+   "list": {
+    "args": {},
+    "method": "editor.projects.list"
+   },
+   "new": {
+    "args": {},
+    "method": "editor.projects.new"
+   },
+   "open": {
+    "args": {},
+    "method": "editor.projects.open"
+   },
+   "rename": {
+    "args": {},
+    "method": "editor.projects.rename"
+   }
+  },
+  "description": "The workspace's Editor projects. list: each one (id, name, which is open, length, its first canvas's size, how many canvases); new: makes one (`name`, `size` as [w, h] or landscape, vertical, square, portrait, `fps`) and opens it; open: opens one (`project`); rename: renames one (the open one unless `project`).",
+  "destructive": false,
+  "method": "",
+  "name": "editor_projects",
+  "properties": {
+   "action": {
+    "enum": [
+     "list",
+     "new",
+     "open",
+     "rename"
+    ],
+    "type": "string"
+   },
+   "fps": {
+    "description": "new: frames a second (default 30)",
+    "type": "number"
+   },
+   "name": {
+    "description": "new, rename",
+    "type": "string"
+   },
+   "project": {
+    "description": "open, rename: a project's id or name",
+    "type": "string"
+   },
+   "size": {
+    "description": "new: [width, height], or landscape, vertical, square or portrait"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Editor projects"
+ },
+ {
+  "actions": {},
+  "description": "Deletes an Editor project's file (its media stay in the Library). Can't be undone; Lightair asks the person first.",
+  "destructive": true,
+  "method": "editor.projects.delete",
+  "name": "delete_editor_project",
+  "properties": {
+   "project": {
+    "description": "A project's id or name",
+    "type": "string"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "project"
+  ],
+  "title": "Delete an Editor project"
+ },
+ {
+  "actions": {
+   "add": {
+    "args": {},
+    "method": "editor.canvases.add"
+   },
+   "list": {
+    "args": {},
+    "method": "editor.canvases.list"
+   },
+   "select": {
+    "args": {},
+    "method": "editor.canvases.select"
+   }
+  },
+  "description": "The open project's canvases, each a frame with its own timeline (Landscape, Vertical, …). list: each one (id, name, size, frame rate, length, which is shown); add: a canvas at `size` ([w, h] or a shape's name), empty, or a copy of `copy_of` with its pictures refitted to fill the new size; select: shows one (later calls without `canvas` work on it).",
+  "destructive": false,
+  "method": "",
+  "name": "editor_canvases",
+  "properties": {
+   "action": {
+    "enum": [
+     "list",
+     "add",
+     "select"
+    ],
+    "type": "string"
+   },
+   "canvas": {
+    "description": "select: a canvas's id or name",
+    "type": "string"
+   },
+   "copy_of": {
+    "description": "add: a canvas to copy, its pictures refitted",
+    "type": "string"
+   },
+   "name": {
+    "description": "add (default: named by its shape)",
+    "type": "string"
+   },
+   "size": {
+    "description": "add: [width, height], or landscape, vertical, square or portrait"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Editor canvases"
+ },
+ {
+  "actions": {},
+  "description": "Deletes one of the open project's canvases and its timeline (never the last one). Undoable in the Editor; Lightair asks the person first.",
+  "destructive": true,
+  "method": "editor.canvases.delete",
+  "name": "delete_editor_canvas",
+  "properties": {
+   "canvas": {
+    "description": "A canvas's id or name",
+    "type": "string"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "canvas"
+  ],
+  "title": "Delete an Editor canvas"
+ },
+ {
+  "actions": {},
+  "description": "The canvas shown (or `canvas`): its size, frame rate, length, playhead and markers, and each track (index, name, kind, mute, solo, hidden, locked, fader dB, pan) with its clips (id, name, start_ms, end_ms, in_ms, out_ms, speed, volume, muted, media id, words). Clip ids here are what editor_clip takes.",
+  "destructive": false,
+  "method": "editor.timeline.get",
+  "name": "editor_timeline",
+  "properties": {
+   "canvas": {
+    "description": "A canvas's id or name (default: the one shown)",
+    "type": "string"
+   }
+  },
+  "readOnly": true,
+  "required": [],
+  "title": "Read the Editor's timeline"
+ },
+ {
+  "actions": {
+   "add": {
+    "args": {},
+    "method": "editor.media.add"
+   },
+   "list": {
+    "args": {},
+    "method": "editor.media.list"
+   },
+   "set": {
+    "args": {},
+    "method": "editor.media.set"
+   }
+  },
+  "description": "The open project's media. list: each medium (id, name, kind, length, path, bin, tags, whether it's used); add: a Library item (`item`: a recording, a take, its parts placed together) or a file on this computer (`file`), onto the timeline at `at_ms` (else at the main track's end) or, with `keep`, only into the media; set: a medium's `bin`, `tags` or `name`.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_media",
+  "properties": {
+   "action": {
+    "enum": [
+     "list",
+     "add",
+     "set"
+    ],
+    "type": "string"
+   },
+   "at_ms": {
+    "type": "number"
+   },
+   "bin": {
+    "description": "set: its bin (empty: the top)",
+    "type": "string"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "file": {
+    "description": "add: a path on this computer",
+    "type": "string"
+   },
+   "item": {
+    "description": "add: a Library item's id or title",
+    "type": "string"
+   },
+   "keep": {
+    "description": "add: only into the project's media, not onto the timeline",
+    "type": "boolean"
+   },
+   "media": {
+    "description": "set: a medium's id or name",
+    "type": "string"
+   },
+   "name": {
+    "description": "set",
+    "type": "string"
+   },
+   "tags": {
+    "description": "set",
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "track": {
+    "description": "add: a track's index",
+    "type": "integer"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Editor media"
+ },
+ {
+  "actions": {
+   "add": {
+    "args": {},
+    "method": "editor.clip.add"
+   },
+   "delete": {
+    "args": {},
+    "method": "editor.clip.delete"
+   },
+   "key": {
+    "args": {},
+    "method": "editor.clip.key"
+   },
+   "move": {
+    "args": {},
+    "method": "editor.clip.move"
+   },
+   "set": {
+    "args": {},
+    "method": "editor.clip.set"
+   },
+   "split": {
+    "args": {},
+    "method": "editor.clip.split"
+   },
+   "trim": {
+    "args": {},
+    "method": "editor.clip.trim"
+   }
+  },
+  "description": "Edits clips on the canvas shown (or `canvas`); every change is an undo step. add: a medium at `at_ms` (on `track`); move: to `at_ms` (and `track`); trim: its new `start_ms` or `end_ms` on the timeline; split: at `at_ms` (everything under it without `clip`); set: its volume (0-4), muted, speed (0.1-16), place (x, y in pixels from the centre, scale, rotation in degrees, opacity 0-1), fades, or a text clip's words; key: a key for a property (x, y, scale, rotation, opacity, brightness, contrast, saturation, tilt.x, speed, …) at `at_ms` (default the playhead) with `value` and how it moves on (`ease`: smooth, linear, hold, ease in, ease out, ease in and out, or curve with `curve` [x1, y1, x2, y2]), or `remove` it; delete: one or several (`clips`).",
+  "destructive": false,
+  "method": "",
+  "name": "editor_clip",
+  "properties": {
+   "action": {
+    "enum": [
+     "add",
+     "move",
+     "trim",
+     "split",
+     "set",
+     "key",
+     "delete"
+    ],
+    "type": "string"
+   },
+   "at_ms": {
+    "type": "number"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "clip": {
+    "description": "A clip's id (from editor_timeline)",
+    "type": "string"
+   },
+   "clips": {
+    "description": "delete",
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "curve": {
+    "description": "key with ease curve: [x1, y1, x2, y2]",
+    "items": {
+     "type": "number"
+    },
+    "type": "array"
+   },
+   "ease": {
+    "description": "key: how it moves on to the next key",
+    "type": "string"
+   },
+   "end_ms": {
+    "description": "trim: the clip's new end",
+    "type": "number"
+   },
+   "fade_in_ms": {
+    "type": "number"
+   },
+   "fade_out_ms": {
+    "type": "number"
+   },
+   "media": {
+    "description": "add: a medium's id or name",
+    "type": "string"
+   },
+   "muted": {
+    "type": "boolean"
+   },
+   "opacity": {
+    "type": "number"
+   },
+   "property": {
+    "description": "key: the property",
+    "type": "string"
+   },
+   "remove": {
+    "description": "key: take the key there away",
+    "type": "boolean"
+   },
+   "rotation": {
+    "type": "number"
+   },
+   "scale": {
+    "type": "number"
+   },
+   "speed": {
+    "type": "number"
+   },
+   "start_ms": {
+    "description": "trim: the clip's new start",
+    "type": "number"
+   },
+   "text": {
+    "description": "set: a text clip's words",
+    "type": "string"
+   },
+   "track": {
+    "type": "integer"
+   },
+   "value": {
+    "description": "key: its value there (default: as it is)",
+    "type": "number"
+   },
+   "volume": {
+    "type": "number"
+   },
+   "x": {
+    "type": "number"
+   },
+   "y": {
+    "type": "number"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Edit clips"
+ },
+ {
+  "actions": {
+   "break": {
+    "args": {
+     "action": "break"
+    },
+    "method": "editor.clip.compound"
+   },
+   "close": {
+    "args": {
+     "action": "close"
+    },
+    "method": "editor.clip.compound"
+   },
+   "make": {
+    "args": {
+     "action": "make"
+    },
+    "method": "editor.clip.compound"
+   },
+   "open": {
+    "args": {
+     "action": "open"
+    },
+    "method": "editor.clip.compound"
+   }
+  },
+  "description": "make: the clips `clips` (ids) become one compound clip playing them, as they were placed; open: shows a compound clip's own timeline to edit; close: back to the canvas; break: puts a compound clip's contents back in its place.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_compound",
+  "properties": {
+   "action": {
+    "enum": [
+     "make",
+     "open",
+     "close",
+     "break"
+    ],
+    "type": "string"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "clip": {
+    "description": "open, break: a compound clip's id",
+    "type": "string"
+   },
+   "clips": {
+    "description": "make: the clips' ids",
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Compound clips"
+ },
+ {
+  "actions": {},
+  "description": "Puts words on the canvas as a text clip at `at_ms` (default the playhead) for `duration_ms` (default 3000), styled and placed as `style` has it.",
+  "destructive": false,
+  "method": "editor.text.add",
+  "name": "editor_text",
+  "properties": {
+   "at_ms": {
+    "type": "number"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "duration_ms": {
+    "type": "number"
+   },
+   "style": {
+    "enum": [
+     "Title",
+     "Subtitle",
+     "Lower third",
+     "Label",
+     "Neon",
+     "Quote"
+    ],
+    "type": "string"
+   },
+   "text": {
+    "type": "string"
+   },
+   "track": {
+    "type": "integer"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "text"
+  ],
+  "title": "Add text in the Editor"
+ },
+ {
+  "actions": {
+   "add": {
+    "args": {},
+    "method": "editor.captions.add"
+   },
+   "make": {
+    "args": {},
+    "method": "editor.captions.make"
+   }
+  },
+  "description": "make: listens to the canvas's sound on this computer and puts what's said on a captions track (needs the speech model, got once from the Captions panel; runs in the background, editor_timeline shows them when done); add: puts the given `lines` ([[start_ms, end_ms, \"words\"], …]) on the captions track instead.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_captions",
+  "properties": {
+   "action": {
+    "enum": [
+     "make",
+     "add"
+    ],
+    "type": "string"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "lines": {
+    "description": "add: [start_ms, end_ms, \"words\"] each",
+    "items": {
+     "type": "array"
+    },
+    "type": "array"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Editor captions"
+ },
+ {
+  "actions": {
+   "add": {
+    "args": {},
+    "method": "editor.markers.add"
+   },
+   "list": {
+    "args": {},
+    "method": "editor.markers.list"
+   },
+   "remove": {
+    "args": {},
+    "method": "editor.markers.remove"
+   }
+  },
+  "description": "list: the canvas's markers; add: one at `at_ms` (default the playhead); remove: the one there.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_markers",
+  "properties": {
+   "action": {
+    "enum": [
+     "list",
+     "add",
+     "remove"
+    ],
+    "type": "string"
+   },
+   "at_ms": {
+    "type": "number"
+   },
+   "canvas": {
+    "type": "string"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Editor markers"
+ },
+ {
+  "actions": {
+   "cancel": {
+    "args": {},
+    "method": "editor.export.cancel"
+   },
+   "start": {
+    "args": {},
+    "method": "editor.export.start"
+   },
+   "status": {
+    "args": {},
+    "method": "editor.export.status"
+   }
+  },
+  "description": "Exports the canvas shown (or `canvas`, or every canvas with `all`, each a file named after it) into the Library, in the background. start: with `preset` (an export preset's name, e.g. Standard, YouTube, Podcast), `loudness` (off, streaming at -14 LUFS, podcast at -16, or a number of LUFS), `subtitles` (none, embed, srt, vtt or embed+srt: the captions as a subtitle track and/or a file beside it) and `folder`; status: how far it's got and the files it made; cancel: stops it.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_export",
+  "properties": {
+   "action": {
+    "enum": [
+     "start",
+     "status",
+     "cancel"
+    ],
+    "type": "string"
+   },
+   "all": {
+    "type": "boolean"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "folder": {
+    "description": "a folder on this computer (default: the Library's)",
+    "type": "string"
+   },
+   "loudness": {
+    "description": "off, streaming, podcast, or a number of LUFS"
+   },
+   "preset": {
+    "type": "string"
+   },
+   "subtitles": {
+    "enum": [
+     "none",
+     "embed",
+     "srt",
+     "vtt",
+     "embed+srt"
+    ],
+    "type": "string"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Export from the Editor"
+ },
+ {
+  "actions": {
+   "list": {
+    "args": {},
+    "method": "editor.commands"
+   },
+   "run": {
+    "args": {},
+    "method": "editor.command"
+   }
+  },
+  "description": "run: one of the Editor's commands (`command`, e.g. split, marker, play, next-cut, zoom-fit) as its key would, on the playhead and the clips picked; list: every command with its name, menu and key.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_command",
+  "properties": {
+   "action": {
+    "enum": [
+     "run",
+     "list"
+    ],
+    "type": "string"
+   },
+   "command": {
+    "description": "run: a command's id from list",
+    "type": "string"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Editor commands"
+ },
+ {
+  "actions": {
+   "redo": {
+    "args": {},
+    "method": "editor.redo"
+   },
+   "undo": {
+    "args": {},
+    "method": "editor.undo"
+   }
+  },
+  "description": "undo: takes the Editor's last change back; redo: puts it back.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_undo",
+  "properties": {
+   "action": {
+    "enum": [
+     "undo",
+     "redo"
+    ],
+    "type": "string"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Undo in the Editor"
+ },
+ {
+  "actions": {
    "command": {
     "args": {},
     "method": "plugins.command"
