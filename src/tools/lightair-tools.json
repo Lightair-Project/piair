@@ -2029,9 +2029,13 @@
    "rename": {
     "args": {},
     "method": "editor.projects.rename"
+   },
+   "save_copy": {
+    "args": {},
+    "method": "editor.projects.save_copy"
    }
   },
-  "description": "The workspace's Editor projects. list: each one (id, name, which is open, length, its first canvas's size, how many canvases); new: makes one (`name`, `size` as [w, h] or landscape, vertical, square, portrait, `fps`) and opens it; open: opens one (`project`); rename: renames one (the open one unless `project`).",
+  "description": "The workspace's Editor projects. list: each one (id, name, which is open, length, its first canvas's size, how many canvases, whether a newer Lightair made it); new: makes one (`name`, `size` as [w, h] or landscape, vertical, square, portrait, `fps`) and opens it; open: opens one (`project`); rename: renames one (the open one unless `project`); save_copy: saves the open project as a new one (\"… (copy)\"), the way to keep changes to a project a newer Lightair made, which opens read-only.",
   "destructive": false,
   "method": "",
   "name": "editor_projects",
@@ -2041,7 +2045,8 @@
      "list",
      "new",
      "open",
-     "rename"
+     "rename",
+     "save_copy"
     ],
     "type": "string"
    },
@@ -2091,16 +2096,28 @@
     "args": {},
     "method": "editor.canvases.add"
    },
+   "clear_range": {
+    "args": {},
+    "method": "editor.range.clear"
+   },
    "list": {
     "args": {},
     "method": "editor.canvases.list"
    },
+   "range": {
+    "args": {},
+    "method": "editor.range.set"
+   },
    "select": {
     "args": {},
     "method": "editor.canvases.select"
+   },
+   "set": {
+    "args": {},
+    "method": "editor.canvas.set"
    }
   },
-  "description": "The open project's canvases, each a frame with its own timeline (Landscape, Vertical, …). list: each one (id, name, size, frame rate, length, which is shown); add: a canvas at `size` ([w, h] or a shape's name), empty, or a copy of `copy_of` with its pictures refitted to fill the new size; select: shows one (later calls without `canvas` work on it).",
+  "description": "The open project's canvases, each a frame with its own timeline (Landscape, Vertical, …). list: each one (id, name, size, frame rate, length, which is shown); add: a canvas at `size` ([w, h] or a shape's name), empty, or a copy of `copy_of` with its pictures refitted to fill the new size (without `size`, a duplicate at its own size, \"Landscape copy\"); select: shows one (later calls without `canvas` work on it); set: the shown canvas's (or `canvas`'s) size, fps (1-240), background (none, \"#RRGGBB\", blur or {blur, dim}, a backdrop's name), safe_area (none, Broadcast, Social apps), export_preset (a preset's name), name, and the project's proxies (true or false); range: its in and out marks (`in_ms`, `out_ms`, each kept when not given), what an export between in and out exports; clear_range: takes them away.",
   "destructive": false,
   "method": "",
   "name": "editor_canvases",
@@ -2109,24 +2126,54 @@
     "enum": [
      "list",
      "add",
-     "select"
+     "select",
+     "set",
+     "range",
+     "clear_range"
     ],
     "type": "string"
+   },
+   "background": {
+    "description": "set: none, a colour as #RRGGBB, blur, {blur, dim} or a backdrop's name"
    },
    "canvas": {
     "description": "select: a canvas's id or name",
     "type": "string"
    },
    "copy_of": {
-    "description": "add: a canvas to copy, its pictures refitted",
+    "description": "add: a canvas to copy (refitted to `size`, or duplicated)",
     "type": "string"
    },
+   "export_preset": {
+    "description": "set",
+    "type": "string"
+   },
+   "fps": {
+    "description": "set",
+    "type": "number"
+   },
+   "in_ms": {
+    "description": "range",
+    "type": "number"
+   },
    "name": {
-    "description": "add (default: named by its shape)",
+    "description": "add (default: named by its shape, or \"… copy\")",
+    "type": "string"
+   },
+   "out_ms": {
+    "description": "range",
+    "type": "number"
+   },
+   "proxies": {
+    "description": "set: large videos edited through smaller copies",
+    "type": "boolean"
+   },
+   "safe_area": {
+    "description": "set: none, Broadcast or Social apps",
     "type": "string"
    },
    "size": {
-    "description": "add: [width, height], or landscape, vertical, square or portrait"
+    "description": "add: [width, height], or landscape, vertical, square or portrait (optional with copy_of: its own size)"
    }
   },
   "readOnly": false,
@@ -2251,6 +2298,10 @@
     "args": {},
     "method": "editor.clip.add"
    },
+   "adjustment": {
+    "args": {},
+    "method": "editor.adjustment.add"
+   },
    "delete": {
     "args": {},
     "method": "editor.clip.delete"
@@ -2276,7 +2327,7 @@
     "method": "editor.clip.trim"
    }
   },
-  "description": "Edits clips on the canvas shown (or `canvas`); every change is an undo step. add: a medium at `at_ms` (on `track`); move: to `at_ms` (and `track`); trim: its new `start_ms` or `end_ms` on the timeline; split: at `at_ms` (everything under it without `clip`); set: its volume (0-4), muted, speed (0.1-16), place (x, y in pixels from the centre, scale, rotation in degrees, opacity 0-1), fades, or a text clip's words; key: a key for a property (x, y, scale, rotation, opacity, brightness, contrast, saturation, tilt.x, speed, …) at `at_ms` (default the playhead) with `value` and how it moves on (`ease`: smooth, linear, hold, ease in, ease out, ease in and out, or curve with `curve` [x1, y1, x2, y2]), or `remove` it; delete: one or several (`clips`).",
+  "description": "Edits clips on the canvas shown (or `canvas`); every change is an undo step. add: a medium at `at_ms` (on `track`); move: to `at_ms` (and `track`); trim: its new `start_ms` or `end_ms` on the timeline; split: at `at_ms` (everything under it without `clip`; a clip with its linked clips unless `alone`); set: its volume (0-4), muted, duck (turned down under voices by the canvas's ducking), speed (0.1-16), place (x, y in pixels from the centre, scale, rotation in degrees, opacity 0-1), tilt ([around the horizontal axis, around the vertical], degrees, ±89), grade (lift, gamma and gain wheels, each {r, g, b, master} about -1 to 1, and curves {master, red, green, blue} as [[x, y], …] in 0-1; null: none), fades, a text clip's words, crop ([left, top, right, bottom], fractions 0-0.9), flip_h, flip_v, radius (rounded corners, 0-0.5 of the short side) or border ({color \"#RRGGBB\", width} or null); adjustment: an adjustment layer over everything at `at_ms` (default the playhead) for `duration_ms` (default 5000), whose filter, effects, masks, grade and opacity apply to all under it; key: a key for a property (x, y, scale, rotation, opacity, brightness, contrast, saturation, tilt.x, speed, …) at `at_ms` (default the playhead) with `value` and how it moves on (`ease`: smooth, linear, hold, ease in, ease out, ease in and out, or curve with `curve` [x1, y1, x2, y2]), or `remove` it; delete: one or several (`clips`).",
   "destructive": false,
   "method": "",
   "name": "editor_clip",
@@ -2289,12 +2340,24 @@
      "split",
      "set",
      "key",
+     "adjustment",
      "delete"
     ],
     "type": "string"
    },
+   "alone": {
+    "description": "split: only this clip, not its linked clips",
+    "type": "boolean"
+   },
    "at_ms": {
     "type": "number"
+   },
+   "border": {
+    "description": "set: {color, width} or null",
+    "type": [
+     "object",
+     "null"
+    ]
    },
    "canvas": {
     "type": "string"
@@ -2310,12 +2373,29 @@
     },
     "type": "array"
    },
+   "crop": {
+    "description": "set: [left, top, right, bottom]",
+    "items": {
+     "type": "number"
+    },
+    "maxItems": 4,
+    "minItems": 4,
+    "type": "array"
+   },
    "curve": {
     "description": "key with ease curve: [x1, y1, x2, y2]",
     "items": {
      "type": "number"
     },
     "type": "array"
+   },
+   "duck": {
+    "description": "set: turned down under voices",
+    "type": "boolean"
+   },
+   "duration_ms": {
+    "description": "adjustment: how long (default 5000)",
+    "type": "number"
    },
    "ease": {
     "description": "key: how it moves on to the next key",
@@ -2331,6 +2411,33 @@
    "fade_out_ms": {
     "type": "number"
    },
+   "flip_h": {
+    "type": "boolean"
+   },
+   "flip_v": {
+    "type": "boolean"
+   },
+   "grade": {
+    "description": "set: {lift, gamma, gain: {r, g, b, master}, curves: {master, red, green, blue: [[x, y], …]}}; null takes it off",
+    "properties": {
+     "curves": {
+      "type": "object"
+     },
+     "gain": {
+      "type": "object"
+     },
+     "gamma": {
+      "type": "object"
+     },
+     "lift": {
+      "type": "object"
+     }
+    },
+    "type": [
+     "object",
+     "null"
+    ]
+   },
    "media": {
     "description": "add: a medium's id or name",
     "type": "string"
@@ -2344,6 +2451,10 @@
    "property": {
     "description": "key: the property",
     "type": "string"
+   },
+   "radius": {
+    "description": "set: rounded corners",
+    "type": "number"
    },
    "remove": {
     "description": "key: take the key there away",
@@ -2365,6 +2476,15 @@
    "text": {
     "description": "set: a text clip's words",
     "type": "string"
+   },
+   "tilt": {
+    "description": "set: [degrees around the horizontal axis, around the vertical]",
+    "items": {
+     "type": "number"
+    },
+    "maxItems": 2,
+    "minItems": 2,
+    "type": "array"
    },
    "track": {
     "type": "integer"
@@ -2388,6 +2508,752 @@
    "action"
   ],
   "title": "Edit clips"
+ },
+ {
+  "actions": {},
+  "description": "Sets a track (`track`, its index from editor_timeline) on the canvas shown: muted, solo (while any track is, only soloed ones sound), gain_db (its fader, -60 to 12), a colour filter on all its clips (`filter`, a filter's name, e.g. Vivid, Warm, Mono), picture effects on all its clips (`effects_add`, `effects_remove`: catalog kinds like fx.vhs), and sound effects on all its clips (`audio_effects_add`: each a kind like audio.eq, audio.compressor, audio.gate, audio.noise, or {kind, …settings} with the catalog's defaults for the rest; `audio_effects_remove`: kinds). What it has after.",
+  "destructive": false,
+  "method": "editor.track.set",
+  "name": "editor_tracks",
+  "properties": {
+   "audio_effects_add": {
+    "description": "kinds, or {kind, …settings}",
+    "items": {},
+    "type": "array"
+   },
+   "audio_effects_remove": {
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "effects_add": {
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "effects_remove": {
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "filter": {
+    "type": "string"
+   },
+   "gain_db": {
+    "type": "number"
+   },
+   "muted": {
+    "type": "boolean"
+   },
+   "solo": {
+    "type": "boolean"
+   },
+   "track": {
+    "description": "The track's index",
+    "type": "integer"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "track"
+  ],
+  "title": "Editor tracks"
+ },
+ {
+  "actions": {
+   "cut": {
+    "args": {},
+    "method": "editor.multicam.cut"
+   },
+   "make": {
+    "args": {},
+    "method": "editor.multicam.make"
+   },
+   "sound": {
+    "args": {},
+    "method": "editor.multicam.sound"
+   }
+  },
+  "description": "Cameras of one moment lined up by their sound and cut between. make: the clips `clips` (two or more, ids) lined up into one multicam clip (in the background; editor_status multicams shows it when done); cut: the multicam clip under the playhead (or `at_ms`) switched to `angle` (its number from 1, or its name) from there on; sound: every cut of that multicam plays `angle`'s sound.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_multicam",
+  "properties": {
+   "action": {
+    "enum": [
+     "make",
+     "cut",
+     "sound"
+    ],
+    "type": "string"
+   },
+   "angle": {
+    "description": "cut, sound: an angle's number (from 1) or name"
+   },
+   "at_ms": {
+    "description": "cut, sound: where (default the playhead)",
+    "type": "number"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "clips": {
+    "description": "make: the clips' ids",
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Editor multicam"
+ },
+ {
+  "actions": {
+   "follow": {
+    "args": {},
+    "method": "editor.tracking.follow"
+   },
+   "start": {
+    "args": {},
+    "method": "editor.tracking.start"
+   }
+  },
+  "description": "Follows something moving in a video clip, so a mask or another clip can stay on it. start: tracks `region` ([centre x, centre y, width, height], fractions of the clip's picture; pick something with texture) of `clip` from the playhead (or `at_ms`) to the clip's end, or back to its start with `direction` back; it runs in the background (editor_status tracking shows its progress and where it may have lost it); follow: once done, makes the clip's mask (`mask`, its index) or another clip (`follower`, a title or a picture) follow the path as keys.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_tracking",
+  "properties": {
+   "action": {
+    "enum": [
+     "start",
+     "follow"
+    ],
+    "type": "string"
+   },
+   "at_ms": {
+    "type": "number"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "clip": {
+    "description": "start: the tracked clip's id",
+    "type": "string"
+   },
+   "direction": {
+    "enum": [
+     "forward",
+     "back"
+    ],
+    "type": "string"
+   },
+   "follower": {
+    "description": "follow: a clip's id",
+    "type": "string"
+   },
+   "mask": {
+    "description": "follow: the tracked clip's mask",
+    "type": "integer"
+   },
+   "region": {
+    "items": {
+     "type": "number"
+    },
+    "maxItems": 4,
+    "minItems": 4,
+    "type": "array"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Editor motion tracking"
+ },
+ {
+  "actions": {},
+  "description": "Moves the playhead of the canvas shown (or `canvas`) to `at_ms` (within its length). Where it ends up.",
+  "destructive": false,
+  "method": "editor.seek",
+  "name": "editor_seek",
+  "properties": {
+   "at_ms": {
+    "type": "number"
+   },
+   "canvas": {
+    "type": "string"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "at_ms"
+  ],
+  "title": "Move the Editor's playhead"
+ },
+ {
+  "actions": {
+   "catalog": {
+    "args": {},
+    "method": "editor.looks.catalog"
+   },
+   "export": {
+    "args": {},
+    "method": "editor.export.status"
+   },
+   "levels": {
+    "args": {},
+    "method": "editor.levels"
+   },
+   "multicams": {
+    "args": {},
+    "method": "editor.multicams.list"
+   },
+   "sound": {
+    "args": {},
+    "method": "editor.sound.list"
+   },
+   "tracking": {
+    "args": {},
+    "method": "editor.tracking.status"
+   },
+   "transcribing": {
+    "args": {},
+    "method": "editor.words.status"
+   },
+   "words": {
+    "args": {},
+    "method": "editor.words.get"
+   },
+   "zooms": {
+    "args": {},
+    "method": "editor.zooms.list"
+   }
+  },
+  "description": "Reads, changing nothing. levels: the meters while playing (each track's peak and the master's, left and right, dBFS; whether it plays); tracking: motion tracking's stage (picking, running, done), progress, points, least sure match and where it may have been lost; export: the export in progress and the files the last one made; multicams: the project's multicams with their angles (number, name, medium, offset) and which one's sound plays; catalog: what the Editor offers (filters and their settings, picture effects with each setting's range, sound effects, transitions, animations in, out and combo, blend modes, backgrounds, export presets); sound: a clip's sound (its effects, voice clean-up, ducked, volume, muted); words: a clip's transcript (each word's number, text, time in the file and on the timeline, and whether it's a filler); transcribing: what's being transcribed and how many words a clip has once heard; zooms: the zoom track (each zoom's number, times, scale, what it looks at, automatic or not; whether it's shown).",
+  "destructive": false,
+  "method": "",
+  "name": "editor_status",
+  "properties": {
+   "action": {
+    "enum": [
+     "levels",
+     "tracking",
+     "export",
+     "multicams",
+     "catalog",
+     "sound",
+     "words",
+     "transcribing",
+     "zooms"
+    ],
+    "type": "string"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "clip": {
+    "description": "sound, words, transcribing: a clip's id",
+    "type": "string"
+   }
+  },
+  "readOnly": true,
+  "required": [
+   "action"
+  ],
+  "title": "The Editor's state of play"
+ },
+ {
+  "actions": {
+   "animation": {
+    "args": {},
+    "method": "editor.looks.animation"
+   },
+   "effect_add": {
+    "args": {},
+    "method": "editor.looks.effect.add"
+   },
+   "effect_remove": {
+    "args": {},
+    "method": "editor.looks.effect.remove"
+   },
+   "effect_set": {
+    "args": {},
+    "method": "editor.looks.effect.set"
+   },
+   "filter": {
+    "args": {},
+    "method": "editor.looks.filter"
+   },
+   "transition": {
+    "args": {},
+    "method": "editor.looks.transition"
+   }
+  },
+  "description": "How a clip's picture looks (names from editor_status catalog). filter: a filter on `clip` or `clips` (`preset`, a filter's name or None, then any of brightness -1-1, contrast 0-2, saturation 0-2, temperature -1-1, vignette 0-1, blur 0-1 over it); effect_add: a picture effect (`kind`, fx.* or its name; `settings` {key: value} within each one's range, colours \"#RRGGBB\"; `on`); effect_set: changes one (`effect`, its id or kind); effect_remove: takes one off (its keys go too); transition: how `clip` arrives from the clip before it (`kind`, a transition's name or none; `duration_ms`, 500, no longer than either side; `every` for every cut on the picture tracks); animation: `clip`'s animation in, out or across it (`slot`; `kind`, an animation's name or none; `duration_ms`).",
+  "destructive": false,
+  "method": "",
+  "name": "editor_looks",
+  "properties": {
+   "action": {
+    "enum": [
+     "filter",
+     "effect_add",
+     "effect_set",
+     "effect_remove",
+     "transition",
+     "animation"
+    ],
+    "type": "string"
+   },
+   "blur": {
+    "type": "number"
+   },
+   "brightness": {
+    "type": "number"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "clip": {
+    "type": "string"
+   },
+   "clips": {
+    "description": "filter: several clips",
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "contrast": {
+    "type": "number"
+   },
+   "duration_ms": {
+    "type": "number"
+   },
+   "effect": {
+    "description": "effect_set, effect_remove: its id or kind",
+    "type": "string"
+   },
+   "every": {
+    "description": "transition: every cut on the picture tracks",
+    "type": "boolean"
+   },
+   "kind": {
+    "description": "effect_add: an effect; transition, animation: its name, or none",
+    "type": "string"
+   },
+   "on": {
+    "type": "boolean"
+   },
+   "preset": {
+    "description": "filter",
+    "type": "string"
+   },
+   "saturation": {
+    "type": "number"
+   },
+   "settings": {
+    "type": "object"
+   },
+   "slot": {
+    "enum": [
+     "in",
+     "out",
+     "combo"
+    ],
+    "type": "string"
+   },
+   "temperature": {
+    "type": "number"
+   },
+   "vignette": {
+    "type": "number"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Editor looks"
+ },
+ {
+  "actions": {
+   "mask_add": {
+    "args": {},
+    "method": "editor.compose.mask.add"
+   },
+   "mask_remove": {
+    "args": {},
+    "method": "editor.compose.mask.remove"
+   },
+   "mask_set": {
+    "args": {},
+    "method": "editor.compose.mask.set"
+   },
+   "set": {
+    "args": {},
+    "method": "editor.compose.set"
+   }
+  },
+  "description": "How a clip's picture mixes with what's under it. set: `blend` (a blend mode's name: Multiply, Screen, Overlay, …) and `key` (none, chroma, luma) with a chroma key's color \"#RRGGBB\", similarity, smoothness, spill or a luma key's low, high, softness (0-1); mask_add: a mask (`shape` rectangle, ellipse or path with `points`, three or more [x, y] in its box; x, y its centre and w, h, fractions of the picture; rotation, feather 0-1, opacity 0-1, radius 0-0.5, invert, mode add, subtract or intersect); mask_set: changes mask `mask` (its number from 1, or its id); mask_remove: takes it off (its keys go too). Each answers the clip's masks.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_compose",
+  "properties": {
+   "action": {
+    "enum": [
+     "set",
+     "mask_add",
+     "mask_set",
+     "mask_remove"
+    ],
+    "type": "string"
+   },
+   "blend": {
+    "type": "string"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "clip": {
+    "type": "string"
+   },
+   "color": {
+    "type": "string"
+   },
+   "feather": {
+    "type": "number"
+   },
+   "h": {
+    "type": "number"
+   },
+   "high": {
+    "type": "number"
+   },
+   "invert": {
+    "type": "boolean"
+   },
+   "key": {
+    "enum": [
+     "none",
+     "chroma",
+     "luma"
+    ],
+    "type": "string"
+   },
+   "low": {
+    "type": "number"
+   },
+   "mask": {
+    "description": "mask_set, mask_remove: its number from 1, or its id"
+   },
+   "mode": {
+    "enum": [
+     "add",
+     "subtract",
+     "intersect"
+    ],
+    "type": "string"
+   },
+   "opacity": {
+    "type": "number"
+   },
+   "points": {
+    "items": {
+     "items": {
+      "type": "number"
+     },
+     "type": "array"
+    },
+    "type": "array"
+   },
+   "radius": {
+    "type": "number"
+   },
+   "rotation": {
+    "type": "number"
+   },
+   "shape": {
+    "enum": [
+     "rectangle",
+     "ellipse",
+     "path"
+    ],
+    "type": "string"
+   },
+   "similarity": {
+    "type": "number"
+   },
+   "smoothness": {
+    "type": "number"
+   },
+   "softness": {
+    "type": "number"
+   },
+   "spill": {
+    "type": "number"
+   },
+   "w": {
+    "type": "number"
+   },
+   "x": {
+    "type": "number"
+   },
+   "y": {
+    "type": "number"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action",
+   "clip"
+  ],
+  "title": "Editor compositing"
+ },
+ {
+  "actions": {
+   "duck_as_keys": {
+    "args": {},
+    "method": "editor.sound.duck_as_keys"
+   },
+   "ducking": {
+    "args": {},
+    "method": "editor.sound.ducking"
+   },
+   "effect_add": {
+    "args": {},
+    "method": "editor.sound.effect.add"
+   },
+   "effect_remove": {
+    "args": {},
+    "method": "editor.sound.effect.remove"
+   },
+   "effect_set": {
+    "args": {},
+    "method": "editor.sound.effect.set"
+   },
+   "voice": {
+    "args": {},
+    "method": "editor.sound.voice"
+   }
+  },
+  "description": "A clip's sound and the canvas's ducking. effect_add: a sound effect on `clip` (one with sound; `kind`, audio.* or its name, e.g. EQ, Compressor, Noise gate; `settings`; `on`); effect_set: changes one (`effect`, its id or kind); effect_remove: takes one off; voice: voice clean-up (`amount` 0 light to 1 strong, or off; `podcast`); ducking: how music is turned down under voices on the canvas (on, amount_db 1-40, threshold_db -80 to -6, attack_ms, hold_ms, release_ms; `reset` for the defaults); duck_as_keys: a ducked clip's curve written as its volume keys, to fix by hand (it's no longer ducked). editor_status sound reads a clip's.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_sound",
+  "properties": {
+   "action": {
+    "enum": [
+     "effect_add",
+     "effect_set",
+     "effect_remove",
+     "voice",
+     "ducking",
+     "duck_as_keys"
+    ],
+    "type": "string"
+   },
+   "amount": {
+    "description": "voice: 0-1, or off"
+   },
+   "amount_db": {
+    "type": "number"
+   },
+   "attack_ms": {
+    "type": "number"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "clip": {
+    "type": "string"
+   },
+   "effect": {
+    "type": "string"
+   },
+   "hold_ms": {
+    "type": "number"
+   },
+   "kind": {
+    "type": "string"
+   },
+   "on": {
+    "description": "effect: switched on; ducking: ducking on",
+    "type": "boolean"
+   },
+   "podcast": {
+    "type": "boolean"
+   },
+   "release_ms": {
+    "type": "number"
+   },
+   "reset": {
+    "type": "boolean"
+   },
+   "settings": {
+    "type": "object"
+   },
+   "threshold_db": {
+    "type": "number"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Editor sound"
+ },
+ {
+  "actions": {
+   "cut": {
+    "args": {},
+    "method": "editor.words.cut"
+   },
+   "tighten": {
+    "args": {},
+    "method": "editor.words.tighten"
+   },
+   "transcribe": {
+    "args": {},
+    "method": "editor.words.transcribe"
+   }
+  },
+  "description": "Editing by what's said. transcribe: listens to `clip` on this computer (in the background; needs the speech model; editor_status transcribing shows when it's done, editor_status words reads them); cut: takes `words` (their numbers from editor_status words) or `ranges` ([start_ms, end_ms] in the file) out of `clip`, what's left closing up; tighten: takes fillers (um, uh, …) and shortens pauses longer than `pause_ms` (900) to `keep_ms` (300). cut and tighten split the clip into pieces (its first piece keeps its id), and cut its linked clips (a video's sound) the same way, unless `alone`. They answer the time taken out and the ranges.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_words",
+  "properties": {
+   "action": {
+    "enum": [
+     "transcribe",
+     "cut",
+     "tighten"
+    ],
+    "type": "string"
+   },
+   "alone": {
+    "description": "cut, tighten: only this clip, not its linked clips",
+    "type": "boolean"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "clip": {
+    "type": "string"
+   },
+   "fillers": {
+    "description": "tighten (default true)",
+    "type": "boolean"
+   },
+   "keep_ms": {
+    "type": "number"
+   },
+   "pause_ms": {
+    "type": "number"
+   },
+   "pauses": {
+    "description": "tighten (default true)",
+    "type": "boolean"
+   },
+   "ranges": {
+    "items": {
+     "items": {
+      "type": "number"
+     },
+     "type": "array"
+    },
+    "type": "array"
+   },
+   "words": {
+    "items": {
+     "type": "integer"
+    },
+    "type": "array"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action",
+   "clip"
+  ],
+  "title": "Editor words"
+ },
+ {
+  "actions": {
+   "add": {
+    "args": {},
+    "method": "editor.zooms.add"
+   },
+   "remove": {
+    "args": {},
+    "method": "editor.zooms.remove"
+   },
+   "set": {
+    "args": {},
+    "method": "editor.zooms.set"
+   },
+   "show": {
+    "args": {},
+    "method": "editor.zooms.show"
+   }
+  },
+  "description": "The zoom track: zooms magnify the whole canvas for a while. add: one from `start_ms` (the playhead) to `end_ms` (3 s on), `scale` 1-8, looking at the pointer (`follow`) or at `x`, `y` (0-1); only over pictures, never over another zoom; set: changes zoom `zoom` (its number from 1; it's then no longer automatic); remove: takes it away; show: the zoom track drawn and played or not (`on`). editor_status zooms reads them.",
+  "destructive": false,
+  "method": "",
+  "name": "editor_zooms",
+  "properties": {
+   "action": {
+    "enum": [
+     "add",
+     "set",
+     "remove",
+     "show"
+    ],
+    "type": "string"
+   },
+   "canvas": {
+    "type": "string"
+   },
+   "end_ms": {
+    "type": "number"
+   },
+   "follow": {
+    "type": "boolean"
+   },
+   "on": {
+    "type": "boolean"
+   },
+   "scale": {
+    "type": "number"
+   },
+   "start_ms": {
+    "type": "number"
+   },
+   "x": {
+    "type": "number"
+   },
+   "y": {
+    "type": "number"
+   },
+   "zoom": {
+    "type": "integer"
+   }
+  },
+  "readOnly": false,
+  "required": [
+   "action"
+  ],
+  "title": "Editor zooms"
  },
  {
   "actions": {
