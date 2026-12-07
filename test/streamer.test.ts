@@ -3,12 +3,13 @@
 // model so it can say no instead of pretending. PiAir runs as a program on its channel (with Pi's
 // faux model); the test plays Lightair, answering its calls.
 import { expect, test } from "bun:test";
+import { join } from "node:path";
 import type { Line } from "./helpers.ts";
 
 const POLICY = { scenes: ["Gameplay"], sites: ["youtube.com"], games: ["com.example.racer"], chat_browse: true, chat_plays: ["com.example.racer"] };
 
 function piair() {
-  const child = Bun.spawn(["bun", new URL("./fixtures/streamer.ts", import.meta.url).pathname], {
+  const child = Bun.spawn(["bun", join(import.meta.dir, "fixtures", "streamer.ts")], {
     stdin: "pipe",
     stdout: "pipe",
     stderr: "ignore",

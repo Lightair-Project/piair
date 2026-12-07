@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const dataDir = mkdtempSync(join(tmpdir(), "piair-"));
-const child = Bun.spawn(process.env.PIAIR_BIN ? [process.env.PIAIR_BIN] : ["bun", new URL("../src/main.ts", import.meta.url).pathname], { stdin: "pipe", stdout: "pipe", stderr: "inherit" });
+const child = Bun.spawn(process.env.PIAIR_BIN ? [process.env.PIAIR_BIN] : ["bun", join(import.meta.dir, "..", "src", "main.ts")], { stdin: "pipe", stdout: "pipe", stderr: "inherit" });
 const sendLine = (m: object) => {
   child.stdin.write(JSON.stringify(m) + "\n");
   child.stdin.flush();

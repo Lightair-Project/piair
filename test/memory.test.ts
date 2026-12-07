@@ -107,6 +107,7 @@ describe("notes are searched too", () => {
     memory.writeNote("self", "The streamer calls me Pi.", false);
     memory.open(dir, 90);
     expect(notes("Biscuit", "kiwi_bird")).toHaveLength(1);
+    memory.close();
     rmSync(join(dir, "piair.sqlite"), { force: true });
     rmSync(join(dir, "piair.sqlite-wal"), { force: true });
     rmSync(join(dir, "piair.sqlite-shm"), { force: true });

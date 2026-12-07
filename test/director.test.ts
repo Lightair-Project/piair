@@ -10,6 +10,9 @@ const replies: string[][] = [];
 /** Computer tasks the director started (the goal of each). */
 const tasks: string[] = [];
 
+// Bun keeps a module mock for the rest of the run (other test files too): the real brain is put
+// back after these tests, so a file run after this one gets it.
+const realBrain = { ...(await import("../src/brain.ts")) };
 mock.module("../src/brain.ts", () => ({
   async cohostTurn(source: string, prompt: string, io: { onText(d: string): void }) {
     turns.push({ source, prompt });
@@ -49,6 +52,7 @@ beforeAll(async () => {
 afterAll(() => {
   out.restore();
   jest.useRealTimers();
+  mock.module("../src/brain.ts", () => realBrain);
 });
 
 /** Steps the clock in the director's own beat, letting each turn's promises settle. */

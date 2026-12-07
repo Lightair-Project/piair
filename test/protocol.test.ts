@@ -1,11 +1,12 @@
 // The channel to Lightair (design §2): newline-delimited JSON both ways over pipes, calls matched
 // to replies by id, a call with no answer times out, and closing stdin ends everything.
 import { describe, expect, test } from "bun:test";
+import { join } from "node:path";
 import type { Line } from "./helpers.ts";
 
 /** The fixture program on the channel, and its output as lines. */
 function channel() {
-  const child = Bun.spawn(["bun", new URL("./fixtures/channel.ts", import.meta.url).pathname], {
+  const child = Bun.spawn(["bun", join(import.meta.dir, "fixtures", "channel.ts")], {
     stdin: "pipe",
     stdout: "pipe",
     stderr: "pipe",

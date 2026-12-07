@@ -2,10 +2,11 @@
 // it asks Lightair to (`cli.spawn`) and gets their output back as messages; started any other way
 // it runs them itself.
 import { describe, expect, test } from "bun:test";
+import { join } from "node:path";
 import type { Line } from "./helpers.ts";
 
 function program(env: Record<string, string>) {
-  const child = Bun.spawn(["bun", new URL("./fixtures/apps.ts", import.meta.url).pathname], {
+  const child = Bun.spawn(["bun", join(import.meta.dir, "fixtures", "apps.ts")], {
     stdin: "pipe",
     stdout: "pipe",
     stderr: "ignore",
@@ -75,7 +76,7 @@ describe("in Lightair's sandbox", () => {
 test("outside the sandbox the app runs directly, without asking Lightair", async () => {
   const env: Record<string, string> = { LIGHTAIR_PACKAGE: "" };
   const p = program(env);
-  p.write({ t: "start", bin: "/bin/echo", args: ["direct"] });
+  p.write({ t: "start", bin: process.execPath, args: ["-e", "console.log('direct')"] });
   expect((await p.next((l) => l.t === "out")).data).toBe("direct\n");
   expect(p.lines.some((l) => l.t === "call")).toBe(false);
   p.child.kill();

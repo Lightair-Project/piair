@@ -18,6 +18,7 @@ export function today() {
 export function open(dir: string, keepDays: number) {
   root = join(dir, "memory");
   for (const sub of ["viewers", "streams"]) mkdirSync(join(root, sub), { recursive: true });
+  close();
   db = new Database(join(dir, "piair.sqlite"));
   db.run("PRAGMA journal_mode = WAL");
   db.run("CREATE VIRTUAL TABLE IF NOT EXISTS lines USING fts5(text, who, platform UNINDEXED, viewer UNINDEXED, role UNINDEXED, day UNINDEXED, ts UNINDEXED)");
@@ -36,6 +37,12 @@ export function open(dir: string, keepDays: number) {
   const known = new Set((db.query("SELECT path FROM notes").all() as { path: string }[]).map((r) => r.path));
   for (const path of known) if (!files.some((f) => f.path === path)) db.run("DELETE FROM notes WHERE path = ?", [path]);
   for (const f of files) indexNote(f.path, f.about, readFileSync(f.path, "utf8").trim(), known.has(f.path) ? undefined : f.id);
+}
+
+/** Closes the search index (opening again reads it back; on Windows an open file can't be deleted). */
+export function close() {
+  db?.close();
+  db = null;
 }
 
 function safeList(dir: string): string[] {
