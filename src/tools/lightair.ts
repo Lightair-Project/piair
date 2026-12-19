@@ -56,6 +56,15 @@ export function lightairTools(): Tool[] {
             details: {},
           };
         }
+        if (method === "editor.snapshot" && (result?.png ?? result?.data)) {
+          return {
+            content: [
+              { type: "image" as const, data: result.png ?? result.data, mimeType: "image/png" },
+              { type: "text" as const, text: `The Editor's canvas at ${result.at_ms} ms, ${result.width}×${result.height}` },
+            ],
+            details: {},
+          };
+        }
         return text(JSON.stringify(result ?? null).slice(0, 12_000));
       },
     }));
